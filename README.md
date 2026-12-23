@@ -1,122 +1,40 @@
-# FairHire AI
+# FairHire AI | Talent Acquisition
 
-An explainable and fair AI hiring pipeline that investigates how demographic debiasing interacts with team-skill complementarity scoring.
+A Streamlit research prototype for comparing PDF résumés with job descriptions. Students can review skill gaps and submit a résumé. HR users can post jobs, review submissions and switch to a blind review view.
 
-## Overview
+## Run locally
 
-FairHire AI is a machine learning project designed to process candidate resumes and score them based on job fit and team complementarity. It focuses on maintaining fairness during the hiring process by analyzing how debiasing strategies (such as those provided by Fairlearn) affect the evaluation of team diversity and candidate ranking.
+Use a virtual environment and run these commands from the repository root.
 
-## Features
-
-- **Resume Embedding:** Converts candidate resumes into numerical vectors using Transformer models.
-- **Scoring & Ranking:** Calculates similarity between resumes and job descriptions using cosine similarity, ranking candidates accordingly.
-- **Team Complementarity:** Identifies candidates who fill gaps in an existing team rather than duplicating current skills.
-- **Demographic Debiasing:** Uses `fairlearn` to assess and mitigate demographic biases in hiring.
-- **Explainability:** Employs SHAP to provide per-candidate explanations of why they scored highly or poorly.
-- **Model Comparison:** Evaluates different Transformer architectures (MiniLM vs DeBERTa) to ensure robustness.
-
-## Repository Structure
-
-```
-├── data/
-│   └── Capstone Filteration.xlsx  # Dataset used for candidate filtering
-├── docs/
-│   ├── FairHire_AI_PRD.docx       # Product Requirements Document
-│   ├── FairHire_AI_PRD_v3.docx    # Updated Product Requirements Document
-│   ├── prd.md                     # Markdown version of PRD
-│   └── prd2.md                    # Alternative Markdown PRD
-├── scripts/
-│   └── download_models.py         # Script to download and cache transformer models
-├── src/
-│   └── embedder.py                # Wrapper module for embedding models (MiniLM & DeBERTa)
-├── tests/
-│   └── test_embedder.py           # Unit tests for the embedding module
-├── demo.py                        # Interactive demonstration script
-├── test.py                        # Simple test script for verifying model inference
-├── requirements.txt               # Required Python dependencies
-└── README.md                      # Project documentation
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-## Installation
+Choose **Create account** to register as a student. To enable HR registration, set the **HR_ACCESS_CODE** environment variable to a private value before starting Streamlit. Without it, new HR registrations are disabled. Keep the value out of Git.
 
-To set up the project locally, install the required dependencies:
+To parse a local PDF without launching the dashboard, run:
 
-```bash
-pip install -r requirements.txt
+```sh
+python main.py "path/to/sample.pdf"
 ```
 
-### Downloading Models
+## How the scores work
 
-To ensure the models are available for offline use and to speed up execution, run the download script before using the project:
+- PyMuPDF extracts text and links. The parser groups résumé sections and extracts fields such as skills and projects.
+- The HR list sorts by 60% rule-based job fit and 40% MiniLM semantic similarity. Optional GitHub enrichment uses public profile and repository data. LinkedIn enrichment is disabled in the app.
+- The experimental growth model uses XGBoost and 1,248 synthetic profiles generated from a [role index](data/datasets/resume_examples/README.md). The app trains it locally when no saved model is available. Its scores have not been validated against real employee outcomes.
 
-```bash
-# Download models (~500MB total, cached after first run)
-python scripts/download_models.py
-```
+First use may download model weights and take extra time for training. Only load model files you trust.
 
-## Required Dependencies
+## Privacy and limitations
 
-- `torch`: Deep learning framework
-- `numpy`: Numerical operations
-- `sentence-transformers` & `transformers`: NLP models for embeddings
-- `scikit-learn`: Metrics and similarity computations
-- `pytest`: Testing framework
-- `fairlearn`: Fairness and debiasing tools
-- `shap`: Explainability tools
+Use fictional examples for testing. The local SQLite database (`data/app.db`) stores uploaded PDFs and submission data. Blind review changes what reviewers see and does not remove identifying data from stored files. GitHub enrichment sends requests to GitHub. Keep databases, applicant files and debug reports private.
 
-See `requirements.txt` for the full list of minimal dependencies.
+This is an educational prototype. Scores should not be used to make hiring decisions.
 
-## Usage
+## Tests and earlier work
 
-### Running the Demo
+Run `python -m pytest tests` for the full suite. Model tests require model weights. To regenerate the synthetic dataset, run `python -m src.models.dataset_builder`.
 
-The `demo.py` script provides an interactive look at the system's capabilities using sample candidate data.
-
-```bash
-python demo.py
-```
-
-### Running the Test Script
-
-A simple script is included to quickly verify that the models load correctly and inference functions as expected.
-
-```bash
-python test.py
-```
-
-### Expected Output for Test Script
-
-```
-==================================================
-              FAIRHIRE AI - CPU TEST
-==================================================
-
-1. Testing Primary Model (all-MiniLM-L6-v2)...
-   Loaded in X.XX seconds.
-   Embedding Matrix Shape: (2, 384)
-   Cosine Similarity (Resume 1 vs 2): 0.XXXX
-
-2. Testing Secondary Model (deberta-v3-base)...
-   Loaded in X.XX seconds.
-   Embedding Matrix Shape: (2, 768)
-   Cosine Similarity (Resume 1 vs 2): 0.XXXX
-
-==================================================
- SUCCESS: Both models downloaded & verified on CPU!
-==================================================
-```
-
-### Running Unit Tests
-
-To run the full suite of unit tests on the embedder module:
-
-```bash
-python -m pytest tests/ -v
-```
-
-## Future Improvements
-
-- Integrate a frontend web application for easier resume uploading.
-- Expand the dataset to include a wider variety of job domains.
-- Allow fine-tuning of the embeddings on domain-specific resumes.
-- Further refine the fairness evaluation metrics to support multi-class demographic features.
+The [earlier FairHire demo documentation](docs/legacy-demo.md) covers the original experiment. The original Talent Acquisition README credits **Muskaan S** as author.

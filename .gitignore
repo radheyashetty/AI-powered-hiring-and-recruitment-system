@@ -12,7 +12,7 @@ dist/
 build/
 
 # Model Cache (large HuggingFace model files — downloaded at runtime)
-models/
+/models/
 *.bin
 *.safetensors
 *.onnx
@@ -37,3 +37,15 @@ htmlcov/
 
 # Docs (generated — keep source .md files)
 *.docx
+
+# Private files and local training artifacts
+.env*
+.streamlit/secrets.toml
+*.db*
+*.sqlite*
+*.pdf
+*.debug.txt
+*.joblib
+data/raw_resumes/
+data/processed/
+data/models/
