@@ -20,21 +20,20 @@ class MiniLMEmbedder:
         "address", "phone", "email", "postcode", "zip_code", "disability",
     }
 
-    def __init__(self, model_name: str = DEFAULT_MODEL_NAME, lazy_load: bool = True):
-        self.model_name = model_name
+    def __init__(self, *, lazy_load: bool = True):
         if not lazy_load:
             self._load_model()
 
     @classmethod
-    def get_model(cls, model_name: str = DEFAULT_MODEL_NAME):
+    def get_model(cls):
         """Singleton model loader to ensure the transformer model is only loaded once in memory."""
         if cls._model_instance is None:
             from sentence_transformers import SentenceTransformer
-            cls._model_instance = SentenceTransformer(model_name)
+            cls._model_instance = SentenceTransformer(cls.DEFAULT_MODEL_NAME)
         return cls._model_instance
 
     def _load_model(self):
-        return self.get_model(self.model_name)
+        return self.get_model()
 
     @classmethod
     def build_candidate_profile_text(cls, candidate: Dict[str, Any]) -> str:

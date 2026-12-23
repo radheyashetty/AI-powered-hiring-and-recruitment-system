@@ -1,6 +1,6 @@
 # FairHire AI | Talent Acquisition
 
-A Streamlit research prototype for comparing PDF résumés with job descriptions. Students can review skill gaps and submit a résumé. HR users can post jobs, review submissions and switch to a blind review view.
+FairHire AI parses PDF résumés and compares them with job descriptions using MiniLM. Students can see which skills match a role and which are missing before applying. Recruiters can post jobs, rank submissions and use blind review in the Streamlit dashboard.
 
 ## Run locally
 
@@ -22,6 +22,7 @@ python main.py "path/to/sample.pdf"
 ## How the scores work
 
 - PyMuPDF extracts text and links. The parser groups résumé sections and extracts fields such as skills and projects.
+- The dashboard and demo use a single text encoder, `sentence-transformers/all-MiniLM-L6-v2`. It converts each structured résumé profile and job description into a 384-dimensional vector. Cosine similarity measures how closely their meanings match.
 - The HR list sorts by 60% rule-based job fit and 40% MiniLM semantic similarity. Optional GitHub enrichment uses public profile and repository data. LinkedIn enrichment is disabled in the app.
 - The experimental growth model uses XGBoost and 1,248 synthetic profiles generated from a [role index](data/datasets/resume_examples/README.md). The app trains it locally when no saved model is available. Its scores have not been validated against real employee outcomes.
 
@@ -33,8 +34,12 @@ Use fictional examples for testing. The local SQLite database (`data/app.db`) st
 
 This is an educational prototype. Scores should not be used to make hiring decisions.
 
-## Tests and earlier work
+## Tests and demo
 
 Run `python -m pytest tests` for the full suite. Model tests require model weights. To regenerate the synthetic dataset, run `python -m src.models.dataset_builder`.
 
-The [earlier FairHire demo documentation](docs/legacy-demo.md) covers the original experiment. The original Talent Acquisition README credits **Muskaan S** as author.
+Run `python -m scripts.download_models` to cache MiniLM before going offline. Try `python demo.py` to see how the [MiniLM demo](docs/legacy-demo.md) ranks fictional candidates.
+
+The design proposals in `docs/` describe earlier research plans. This README describes the current implementation.
+
+The original Talent Acquisition README credits **Muskaan S** as author.

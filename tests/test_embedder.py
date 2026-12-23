@@ -8,15 +8,10 @@ import pytest
 from src.embedder import CandidateEmbedder
 
 
-# Load models once for all tests (saves time)
+# Share the MiniLM instance across tests.
 @pytest.fixture(scope="module")
 def minilm():
     return CandidateEmbedder("minilm")
-
-@pytest.fixture(scope="module")
-def deberta():
-    return CandidateEmbedder("deberta")
-
 
 # -- MiniLM basic tests --
 
@@ -32,22 +27,6 @@ def test_minilm_normalised(minilm):
     embs = minilm.encode(["Some text.", "Other text."])
     norms = np.linalg.norm(embs, axis=1)
     np.testing.assert_allclose(norms, 1.0, atol=1e-5)
-
-
-# -- DeBERTa basic tests --
-
-def test_deberta_single(deberta):
-    out = deberta.encode("Python developer.")
-    assert out.shape == (1, 768)
-
-def test_deberta_batch(deberta):
-    out = deberta.encode(["Resume A.", "Resume B."])
-    assert out.shape == (2, 768)
-
-def test_deberta_normalised(deberta):
-    embs = deberta.encode(["Some text."])
-    norm = np.linalg.norm(embs[0])
-    assert abs(norm - 1.0) < 1e-4
 
 
 # -- Semantic tests --

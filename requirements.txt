@@ -10,8 +10,3 @@ shap
 joblib
 numpy
 requests
-transformers
-fairlearn
-sentencepiece
-tiktoken
-protobuf

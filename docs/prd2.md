@@ -1,3 +1,5 @@
+> **Historical design proposal.** The current implementation uses MiniLM alone for embeddings. See the [README](../README.md) for the running application.
+
 # Product Requirements Document (PRD)
 
 ## An Explainable and Fair Talent Intelligence Framework

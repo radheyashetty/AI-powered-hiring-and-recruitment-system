@@ -90,30 +90,6 @@ def test_complementarity(emb):
         print(f"  {i}. {name:<28} complement: {score*100:.1f}%")
 
 
-def test_model_comparison():
-    """Do MiniLM and DeBERTa agree on who's the best candidate?"""
-    print("\n--- Test 4: MiniLM vs DeBERTa ---\n")
-
-    minilm_embedder = CandidateEmbedder("minilm")
-    deberta_embedder = CandidateEmbedder("deberta")
-
-    names = list(candidates.keys())
-    texts = list(candidates.values())
-
-    m_scores = minilm_embedder.rank(job, texts)
-    d_scores = deberta_embedder.rank(job, texts)
-
-    print(f"  {'Candidate':<28} {'MiniLM':>8} {'DeBERTa':>8}")
-    print(f"  {'-'*46}")
-    for name, ms, ds in zip(names, m_scores, d_scores):
-        print(f"  {name:<28} {ms*100:>6.1f}% {ds*100:>6.1f}%")
-
-    top_m = names[np.argmax(m_scores)]
-    top_d = names[np.argmax(d_scores)]
-    print(f"\n  MiniLM  picks: {top_m}")
-    print(f"  DeBERTa picks: {top_d}")
-
-
 if __name__ == "__main__":
     print("FairHire AI — Demo\n")
 
@@ -122,9 +98,5 @@ if __name__ == "__main__":
     test_job_matching(emb)
     test_similarity(emb)
     test_complementarity(emb)
-
-    run_t4 = input("\nRun DeBERTa comparison too? (loads ~400MB) [y/N]: ").strip().lower()
-    if run_t4 == "y":
-        test_model_comparison()
 
     print("\nDone.")
